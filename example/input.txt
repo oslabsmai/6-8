@@ -1,0 +1,22 @@
+create 10 -1
+create 20 10
+create 30 10
+create 40 20
+create 50 -1
+create 10 -1
+create 60 99
+exec 40
+abracadabra
+abra
+exec 30
+aaaaa
+aa
+exec 50
+hello world
+xyz
+exec 99
+text
+t
+ping 40
+ping 99
+foo 1
