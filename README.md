@@ -10,6 +10,8 @@ make run        # в другом терминале
 make demo       # example/input.txt
 make demo-kill  # kill -9 узла посреди сеанса
 make test       # GoogleTest
+make strace     # трассировка системных вызовов (Linux, нужен брокер)
+make strace-docker  # то же в контейнере, для macOS
 ```
 
 Если порт 4222 занят, добавьте `NATS_PORT=4223` ко всем командам:

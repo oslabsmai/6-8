@@ -53,7 +53,23 @@ demo: all
 demo-kill: all
 	@sh example/kill_demo.sh $(BUILD)/control $(NATS_URL)
 
+# strace: the merged log of all nodes is build/trace.log; needs a running broker.
+strace: all
+	sh example/strace.sh $(BUILD) $(NATS_URL)
+
+# strace is Linux-only; on macOS this runs the strace target in a container.
+# The image is built once and shared by all the labs.
+STRACE_IMAGE = oslabs-strace
+STRACE_PACKAGES = build-essential cmake strace procps python3 libnats-dev nats-server libsqlite3-dev
+
+strace-docker:
+	printf 'FROM ubuntu:24.04\nRUN apt-get update && apt-get install -y --no-install-recommends %s\n' \
+	  "$(STRACE_PACKAGES)" | docker build -q -t $(STRACE_IMAGE) -
+	docker run --rm -v "$(CURDIR)":/src:ro $(STRACE_IMAGE) sh -c '\
+	  mkdir /work && cd /src && tar cf - --exclude="./build*" --exclude=./.git . | tar xf - -C /work && \
+	  cd /work && (nats-server -a 127.0.0.1 -p 4222 >/dev/null 2>&1 &) && make strace'
+
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all test server server-docker run demo demo-kill clean
+.PHONY: all test server server-docker run demo demo-kill strace strace-docker clean
